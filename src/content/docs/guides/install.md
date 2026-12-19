@@ -17,7 +17,7 @@ description: "How to install Rattle: hardware and OS requirements, bootstrapping
 | Tools | `gcc`, [rustup](https://rustup.rs), [Bazelisk](https://bazel.build/install/bazelisk) installed as `bazel`, Bash 4.4+, GNU coreutils 8.31+ |
 | Network | Needed during the build |
 
-macOS and Windows are not supported as hosts. On those systems, use a Linux VM or a cloud machine with enough cores and memory. A Linux container on an x86-64 host also works in principle, as long as the CPU has AVX2.
+macOS and Windows are not supported as hosts. On those systems, use a Linux VM or a cloud machine with enough cores and memory.
 
 ## How do I build the Rattle compiler from source?
 
@@ -99,7 +99,20 @@ rattle_binary(
 )
 ```
 
-Put your code in `src/main.rt`. The repository's `tests/outside` folder is the working reference for this setup. Continue with [your first verified program](/guides/first-program/).
+Copy the repository's `.bazelversion` into your module too, and put your code in `src/main.rt`. The repository's `tests/outside` folder is the working reference for this setup. Continue with [your first verified program](/guides/first-program/).
+
+## Can I build Rattle in Docker?
+
+Yes, if you build the image yourself. There is no official image and no prebuilt one from this handbook yet, because the bootstrap needs 4 to 6 hours on 12 cores and 32 GiB of memory. The handbook's [Dockerfile](https://github.com/deeppaz/rattlehandbook/blob/main/docker/Dockerfile) installs rustup and Bazelisk, fetches a pinned upstream commit and runs `./bootstrap.sh`. It has not been run end to end yet, so treat it as a starting point.
+
+```sh
+git clone https://github.com/deeppaz/rattlehandbook
+cd rattlehandbook
+docker build -t rattle -f docker/Dockerfile docker
+docker run --rm -it rattle
+```
+
+The host still has to be x86-64 with AVX2, and Docker needs at least 32 GiB of memory for the build.
 
 ## How long does the full test suite take?
 

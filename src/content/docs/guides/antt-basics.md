@@ -6,7 +6,7 @@ description: "Learn to read and write AnTT, the proof assistant behind Rattle co
 Every Rattle contract and proof is written in **AnTT**. You can write Rattle code for a while without knowing much about it, but the moment the build prints an open goal you are reading AnTT. This page gives you enough to read contracts, read goals and write short proofs. It is a summary of the upstream primer, written for developers who know Rust and have maybe seen Lean or Agda once.
 
 :::note
-This handbook is unofficial. When in doubt, the files listed under [Sources](#sources) are the authority.
+When in doubt, the files listed under [Sources](#sources) are the authority.
 :::
 
 ## What AnTT is

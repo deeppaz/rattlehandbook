@@ -100,21 +100,22 @@ Write `?` anywhere in a proof you haven't finished, and the build prints what is
 
 ## Step 5: How do I build and run it?
 
+The example above is a library (`src/lib.rt`) named `a`, which is why the proof says `Rattle.a.crate.needs`:
+
 ```python
 # BUILD.bazel
-load("@rattle//bazel:rules.bzl", "rattle_binary")
+load("@rattle//bazel:rules.bzl", "rattle_library")
 
-rattle_binary(
-    name = "program",
-    deps = ["@rattle//library/std"],
+rattle_library(
+    name = "a",
 )
 ```
 
 ```bash
-bazel run //path/to:program
+bazel build //path/to:a
 ```
 
-A passing build prints nothing about proofs (except any axioms used). Add `o3 = True` to the rule for an optimized executable. While iterating, `bazel run //path/to:program.dev` rechecks only what changed.
+For a program, put `main` in `src/main.rt`, use `rattle_binary` (with `deps = ["@rattle//library/std"]`) and `bazel run //path/to:NAME`. A passing build prints nothing about proofs (except any axioms used). Add `o3 = True` to a binary's rule for an optimized executable. While iterating, `bazel run //path/to:a.dev` rechecks only what changed.
 
 ## What next?
 

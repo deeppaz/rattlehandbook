@@ -57,7 +57,7 @@ Common attributes of `rattle_binary` and `rattle_library`. The full list is in `
 | `large`, `proof_megabytes` | Reserve more memory for proof steps |
 | `threads` | Threads per step, for large crates |
 | `table_space` | Address space reserved for generic-code tables (default 256 MiB; `rattle_binary` only) |
-| `needs_type_depth` | Minimum type depth the crate's proof holds for |
+| `needs_type_depth` | Proves the crate at this `max_type_depth`, so its theorem holds from that depth up (default: the build's depth) |
 
 ## Commands
 
@@ -194,7 +194,7 @@ Opt-outs: `wrapping_add` and friends, `std::num::MaybeNan<f64>`, `num::casts::Fl
 | Unsized types | `str`, `[T]`, `dyn Trait` | Not types. `&[T]`, `Box<dyn Trait>` are two-word library structs. |
 | Drop | Every type affine | Linear by default |
 | Generics | Always monomorphized | May compile once, sizes passed at run time (like Swift). Monomorphization is an optimization. |
-| `Mutex` | `lock().unwrap()` | `lock()` with no unwrap. `Mutex<T, Leveled>` proves no deadlock. |
+| `Mutex` | `lock().unwrap()` | `lock()` with no unwrap. `Mutex<T, Leveled>` can prove no deadlock (only when `main` is `#[total]`). |
 | `join()` | Returns `Result` | No `unwrap()` needed. Dropping a `JoinHandle` detaches. |
 | Atomics | `Relaxed` is relaxed | `Relaxed` acts as acquire/release |
 | Pinning | Library `Pin` | In the language: `&pin mut T`, `pin` fields. `Pin<&mut T>` is an alias. |
@@ -222,3 +222,4 @@ Opt-outs: `wrapping_add` and friends, `std::num::MaybeNan<f64>`, `num::casts::Fl
 - [rattle/compiler/proving/statements/README.md](https://github.com/anthropics/rattle/blob/main/rattle/compiler/proving/statements/README.md)
 - [skills/rattle/SKILL.md](https://github.com/anthropics/rattle/blob/main/skills/rattle/SKILL.md)
 - [rattle/bazel/rules.bzl](https://github.com/anthropics/rattle/blob/main/rattle/bazel/rules.bzl)
+- [rattle/bazel/proofs.bzl](https://github.com/anthropics/rattle/blob/main/rattle/bazel/proofs.bzl)

@@ -7,7 +7,7 @@ export default defineConfig({
   integrations: [
     starlight({
       title: 'Rattle Handbook',
-      description: 'An unofficial, community guide to the Rattle programming language: install, contracts, proofs and AnTT, explained plainly.',
+      description: 'A practical community guide to the Rattle programming language: install, contracts, proofs and AnTT, explained plainly.',
       lastUpdated: false,
       head: [
         { tag: 'meta', attrs: { property: 'og:image', content: 'https://rattlehandbook.com/og.png' } },
@@ -15,8 +15,8 @@ export default defineConfig({
         { tag: 'meta', attrs: { name: 'twitter:image', content: 'https://rattlehandbook.com/og.png' } },
         { tag: 'link', attrs: { rel: 'alternate', type: 'text/plain', href: '/llms.txt', title: 'llms.txt' } },
       ],
-      social: [{ icon: 'github', label: 'Rattle on GitHub', href: 'https://github.com/anthropics/rattle' }],
-      components: { Banner: './src/components/Banner.astro', Footer: './src/components/Footer.astro', Head: './src/components/Head.astro' },
+      social: [{ icon: 'github', label: 'Rattle Handbook on GitHub', href: 'https://github.com/deeppaz/rattlehandbook' }],
+      components: { Footer: './src/components/Footer.astro', Head: './src/components/Head.astro' },
       customCss: ['./src/styles/custom.css'],
       sidebar: [
         { label: 'Start here', items: [

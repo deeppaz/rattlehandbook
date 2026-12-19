@@ -8,7 +8,7 @@ This page collects the messages you will see most while building a Rattle crate.
 Messages are quoted only where the text appears in the upstream repository. Exact wording can change between versions, so search for a few plain words of what you see rather than the full line.
 
 :::note
-This handbook is unofficial. The upstream error reference for agents, `skills/rattle/references/errors.md`, has a longer table of Rattle-specific cases.
+The upstream error reference for agents, `skills/rattle/references/errors.md`, has a longer table of Rattle-specific cases.
 :::
 
 ## How to read an error

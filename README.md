@@ -1,8 +1,8 @@
 # Rattle Handbook
 
-Source of [rattlehandbook.com](https://rattlehandbook.com), an unofficial community guide to Rattle, the verified Rust-like programming language.
+Source of [rattlehandbook.com](https://rattlehandbook.com), a community guide to Rattle, the verified Rust-like programming language.
 
-**Unofficial. Not affiliated with or endorsed by Anthropic.** For the language itself, see the upstream repository at github.com/anthropics/rattle.
+Independent community project, not affiliated with Anthropic. For the language itself, see the upstream repository at github.com/anthropics/rattle.
 
 ## Develop
 

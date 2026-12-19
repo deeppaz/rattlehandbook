@@ -20,7 +20,7 @@ You bootstrap it from source on x86-64 Linux with AVX2: clone the repo, add the 
 
 ## Are there prebuilt Rattle binaries or a Docker image?
 
-Not officially. As of 19 December 2026 the repository ships no prebuilt binaries and no official container image, so everyone builds from source.
+Not officially. As of 19 December 2026 the repository ships no prebuilt binaries and no official container image, so everyone builds from source. This handbook has a [Dockerfile](/guides/install/#can-i-build-rattle-in-docker) that runs the bootstrap inside a container.
 
 ## Does Rattle run on macOS or Windows?
 
@@ -52,4 +52,4 @@ That is a stated design goal: the project expects models to write code and proof
 
 ## Who runs this site?
 
-Rattle Handbook is an independent, unofficial community guide. It is not affiliated with or endorsed by Anthropic. Facts are checked against the public repository and each page links its sources.
+Rattle Handbook is an independent community guide. It is not affiliated with Anthropic. Facts are checked against the public repository and each page links its sources.
