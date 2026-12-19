@@ -1,0 +1,40 @@
+---
+import Default from '@astrojs/starlight/components/Head.astro';
+const route = Astro.locals.starlightRoute;
+const site = 'https://rattlehandbook.com';
+const url = new URL(Astro.url.pathname, site).href;
+const data = route.entry.data;
+const body = route.entry.body ?? '';
+const isHome = Astro.url.pathname === '/';
+const graph: any[] = [];
+const publisher = { '@type': 'Organization', name: 'Rattle Handbook', url: site };
+if (isHome) {
+  graph.push({ '@type': 'WebSite', name: 'Rattle Handbook', url: site, description: data.description, inLanguage: 'en', publisher });
+} else {
+  graph.push({
+    '@type': 'TechArticle', headline: data.title, description: data.description, url, inLanguage: 'en',
+    datePublished: '2026-12-19', dateModified: '2026-12-19',
+    author: publisher, publisher,
+    about: { '@type': 'ComputerLanguage', name: 'Rattle', url: 'https://github.com/anthropics/rattle' },
+    isBasedOn: 'https://github.com/anthropics/rattle',
+  });
+  const parts = Astro.url.pathname.split('/').filter(Boolean);
+  const items = [{ '@type': 'ListItem', position: 1, name: 'Home', item: site + '/' }];
+  if (parts.length > 1) items.push({ '@type': 'ListItem', position: 2, name: parts[0] === 'guides' ? 'Guides' : 'Reference', item: site + '/' + parts[0] + '/' });
+  items.push({ '@type': 'ListItem', position: items.length + 1, name: data.title, item: url });
+  graph.push({ '@type': 'BreadcrumbList', itemListElement: items });
+}
+if (data.faq) {
+  const qa: any[] = [];
+  const re = /^## (.+)\n+([\s\S]*?)(?=\n## |$)/gm;
+  let m;
+  while ((m = re.exec(body))) {
+    const answer = m[2].trim().split(/\n\n/)[0].replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[`*]/g, '').trim();
+    qa.push({ '@type': 'Question', name: m[1].trim(), acceptedAnswer: { '@type': 'Answer', text: answer } });
+  }
+  graph.push({ '@type': 'FAQPage', mainEntity: qa });
+}
+const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph });
+---
+<Default {...Astro.props}><slot /></Default>
+<script type="application/ld+json" set:html={ld} />

@@ -1,0 +1,42 @@
+---
+title: Rattle Handbook, the unofficial guide to Rattle
+description: "An unofficial, practical guide to Rattle, Anthropic's verified Rust-like language: install it, write contracts, prove programs in AnTT, and decode errors."
+template: splash
+hero:
+  title: Rattle Handbook
+  tagline: The unofficial, practical guide to Rattle, the Rust-like language where every program can carry a machine-checked proof.
+  actions:
+    - text: What is Rattle?
+      link: /guides/what-is-rattle/
+      icon: right-arrow
+    - text: Install and build
+      link: /guides/install/
+      variant: minimal
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+**Rattle** is a Rust-like, dependently typed language published as a research preview in December 2026. Its compiler proves that programs meet their contracts, from source down to the x86-64 executable. This handbook explains it plainly, with every page linked to the official repository.
+
+<CardGrid>
+  <Card title="Install and build" icon="setting">
+    Requirements, the 4 to 6 hour bootstrap, and fast unproved builds. [Read](/guides/install/)
+  </Card>
+  <Card title="First verified program" icon="rocket">
+    From the Rust dialect to your first `ensures` and proof. [Read](/guides/first-program/)
+  </Card>
+  <Card title="Contracts" icon="document">
+    `requires`, `ensures`, `#[total]`, invariants, models and loops. [Read](/guides/contracts/)
+  </Card>
+  <Card title="AnTT basics" icon="puzzle">
+    Read goals, use holes and tactics like `grind_qf` and `omega`. [Read](/guides/antt-basics/)
+  </Card>
+  <Card title="Errors dictionary" icon="warning">
+    What each proof goal and checker error means, and how to fix it. [Read](/reference/errors/)
+  </Card>
+  <Card title="Cheatsheet" icon="list-format">
+    Syntax, Bazel attributes, symbols and Rattle vs Rust in one page. [Read](/reference/cheatsheet/)
+  </Card>
+</CardGrid>
+
+Questions? See the [FAQ](/faq/).

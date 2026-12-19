@@ -1,0 +1,18 @@
+{
+  "name": "rattlehandbook",
+  "scripts": {
+    "prebuild": "node scripts/og.mjs && node scripts/llms.mjs",
+    "build": "astro build",
+    "dev": "astro dev"
+  },
+  "dependencies": {
+    "astro": "7.5.2",
+    "@astrojs/starlight": "0.43.3",
+    "sharp": "0.35.6"
+  },
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  }
+}
