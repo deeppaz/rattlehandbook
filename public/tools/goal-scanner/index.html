@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which Rattle lines ask for a proof | Rattle Handbook</title>
+<meta name="description" content="Paste plain Rattle code and see which operators (+, -, *, /, indexing, casts) create proof goals, based on the Rattle Handbook's operator obligations table.">
+<link rel="canonical" href="https://rattlehandbook.com/tools/goal-scanner/">
+<meta property="og:title" content="Which Rattle lines ask for a proof">
+<meta property="og:image" content="https://rattlehandbook.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  body{margin:0;background:#101114;color:#e6e6e6;font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
+  main{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;max-width:1160px;margin:0 auto;padding:28px 24px}
+  h1{grid-column:1/-1;font:600 20px system-ui,sans-serif;margin:0}
+  h1 small{display:block;font:13px system-ui,sans-serif;color:#8b919c;margin-top:4px}
+  .pane{background:#17191e;border:1px solid #2a2d35;border-radius:10px;overflow:hidden}
+  .pane h2{margin:0;padding:10px 14px;font:600 12px system-ui,sans-serif;letter-spacing:.04em;color:#8b919c;border-bottom:1px solid #2a2d35;text-transform:lowercase}
+  textarea{width:100%;height:150px;box-sizing:border-box;background:#0c0d10;color:#e6e6e6;border:0;border-bottom:1px solid #2a2d35;padding:12px 14px;font:inherit;resize:vertical}
+  pre{margin:0;padding:12px 0;white-space:pre}
+  .ln{display:block;padding:0 14px}
+  .ln .n{display:inline-block;width:2.2em;color:#4b505a}
+  .ln.hit{background:rgba(255,170,60,.09)}
+  mark{background:rgba(255,170,60,.28);color:#ffd59a;border-radius:3px;padding:0 1px}
+  mark.free{background:rgba(110,220,150,.2);color:#9ff0bd}
+  ul{list-style:none;margin:0;padding:8px 0}
+  li{padding:7px 14px;border-bottom:1px solid #20232a}
+  li b{color:#ffd59a} li.free b{color:#9ff0bd}
+  li span{display:block;color:#9aa1ad;font-size:13px}
+  .count{padding:10px 14px;color:#8b919c;font:13px system-ui,sans-serif}
+  .foot{grid-column:1/-1;color:#6b7280;font:12px system-ui,sans-serif}
+</style>
+</head>
+<body>
+<main>
+  <h1>which lines of plain rattle ask you for a proof
+    <small>plain rattle (no rust dialect) does not check overflow or indexing at run time. each of these operators becomes a goal you prove.</small></h1>
+  <div class="pane">
+    <h2>src/lib.rt</h2>
+    <details><summary style="padding:8px 14px;color:#8b919c;cursor:pointer;font:13px system-ui">edit the code</summary><textarea id="src" spellcheck="false">pub fn average_at(xs: &[u32], i: usize, j: usize) -> u8 {
+    let a = xs[i];
+    let b = xs[j];
+    let sum = a + b;
+    let half = sum / 2;
+    let q = sum / j as u32;
+    half as u8
+}</textarea></details>
+    <pre id="view"></pre>
+  </div>
+  <div class="pane">
+    <h2>goals</h2>
+    <div class="count" id="count"></div>
+    <ul id="goals"></ul>
+  </div>
+  <div class="foot">a tiny text scanner, not the compiler. rules from the operator obligations table on the <a href="/reference/errors/#rattle-operator-obligations" style="color:#9aa1ad">common errors page</a>, checked against the rattle repo on 19 dec 2026. <a href="/" style="color:#9aa1ad">rattle handbook</a></div>
+</main>
+<script>
+// rules taken from the handbook's operator table
+const RULES = [
+  { re: /\b[A-Za-z_]\w*\s*\[\s*[^\]]+\]/g, kind: 'index', prove: 'the index is in bounds',
+    free: m => /\[\s*\d+\s*\]/.test(m) ? 'literal index: no goal only if it is below an array\'s literal length' : null },
+  { re: /\s\+\s/g, kind: 'a + b', prove: 'no overflow' },
+  { re: /\s-\s/g, kind: 'a - b', prove: 'no overflow' },
+  { re: /\s\*\s/g, kind: 'a * b', prove: 'no overflow' },
+  { re: /\s(\/|%)\s*([^;\s]+)/g, kind: 'a / b', prove: 'the divisor is not zero and the quotient does not overflow',
+    free: (m, g) => /^[1-9]\d*$/.test(g[2]) ? 'division by a nonzero literal: no goal' : null },
+  { re: /\s(<<|>>)\s/g, kind: 'shift', prove: 'n is non-negative and below the bit width' },
+  { re: /\bas\s+(u8|u16|u32|u64|i8|i16|i32|i64|usize|isize)\b/g, kind: 'cast', prove: 'the value fits' },
+];
+
+const esc = s => s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+function scan(){
+  const lines = document.getElementById('src').value.split('\n');
+  const goals = []; let html = '';
+  lines.forEach((line, idx) => {
+    if (/^\s*(\/\/|pub fn|fn)/.test(line)) { html += `<span class="ln"><span class="n">${idx+1}</span>${esc(line)}</span>`; return; }
+    const hits = [];
+    for (const r of RULES) {
+      r.re.lastIndex = 0; let g;
+      while ((g = r.re.exec(line))) {
+        const freeWhy = r.free ? r.free(g[0], g) : null;
+        // a literal index is only free when the array length is a literal too; a slice is not, so keep the goal
+        const isFree = freeWhy && r.kind !== 'index';
+        hits.push({ start: g.index, end: g.index + g[0].length, isFree });
+        goals.push({ line: idx+1, kind: r.kind, prove: r.prove, isFree, why: freeWhy, text: g[0].trim() });
+      }
+    }
+    hits.sort((x,y) => x.start - y.start);
+    let out = '', pos = 0;
+    for (const h of hits) { if (h.start < pos) continue; out += esc(line.slice(pos, h.start)) + `<mark class="${h.isFree?'free':''}">${esc(line.slice(h.start, h.end))}</mark>`; pos = h.end; }
+    out += esc(line.slice(pos));
+    html += `<span class="ln ${hits.some(h=>!h.isFree)?'hit':''}"><span class="n">${idx+1}</span>${out}</span>`;
+  });
+  document.getElementById('view').innerHTML = html;
+  goals.sort((a,b)=>a.line-b.line);
+  const open = goals.filter(g=>!g.isFree).length;
+  document.getElementById('count').textContent = `${open} goals to prove, ${goals.length-open} free`;
+  document.getElementById('goals').innerHTML = goals.map(g =>
+    `<li class="${g.isFree?'free':''}"><b>line ${g.line}: ${esc(g.text)}</b><span>${g.isFree ? esc(g.why) : 'prove: ' + esc(g.prove)}</span></li>`).join('');
+}
+document.getElementById('src').addEventListener('input', scan);
+scan();
+window.__ready = true;
+</script>
+</body>
+</html>
